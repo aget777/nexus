@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus - Technical Preview</title>
+    
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    
+    <!-- ThreeJS for Background Effect -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            /* Nexus Design System Colors */
+            --color-primary: #9CA3AF;
+            --color-secondary: #111827;
+            --color-tertiary: #4B5563;
+            --color-neutral: #FFFFFF;
+            
+            /* WebGL background specified in design is #0a0a0a */
+            --color-background: #0a0a0a; 
+            
+            /* Surfaces as specified in design */
+            --color-surface: #E5E5E5;
+            
+            /* Text */
+            --color-text-primary: #9CA3AF;
+            --color-text-secondary: #111827;
+            
+            /* Typography */
+            --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-body: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            
+            /* Spacing Rhythm */
+            --space-base: 8px;
+            --space-sm: 8px;
+            --space-md: 12px;
+            --space-lg: 16px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            
+            /* Radii & Shapes */
+            --radius-sm: 2px;
+            --radius-full: 9999px;
+            
+            /* Borders */
+            --border-width: 4px;
+            --border-color: #9CA3AF;
+            
+            /* Elevation */
+            --shadow-primary: rgba(0, 0, 0, 0.15) -8px 8px 16px 0px, rgba(0, 0, 0, 0.05) 0px 0px 4px 0px inset;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--color-background);
+            color: var(--color-neutral);
+            font-family: var(--font-body);
+            font-size: 10px; /* From design doc body-md */
+            line-height: 15px;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            font-family: var(--font-display);
+            font-weight: 500;
+            letter-spacing: -0.025em;
+            margin-bottom: var(--space-xl);
+            color: var(--color-neutral);
+        }
+
+        h1 {
+            font-size: 72px; /* From display-lg */
+            line-height: 72px;
+        }
+
+        /* Layout */
+        .full-bleed {
+            width: 100%;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-xl);
+            position: relative;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        /* Header / Nav */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: var(--space-lg) var(--space-xl);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            border-bottom: 1px solid rgba(156, 163, 175, 0.2);
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(8px);
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--color-neutral);
+            display: flex;
+            align-items: center;
+            gap: var(--space-base);
+        }
+
+        nav {
+            display: flex;
+            gap: var(--space-xl);
+        }
+
+        nav a {
+            color: var(--color-primary);
+            text-decoration: none;
+            font-size: 10px;
+            transition: color 0.2s ease;
+        }
+
+        nav a:hover {
+            color: var(--color-neutral);
+        }
+
+        /* Controls & Buttons */
+        .btn {
+            font-family: var(--font-body);
+            font-size: 10px;
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-base);
+            border: 0;
+        }
+
+        .btn-primary {
+            background: var(--color-surface);
+            color: var(--color-text-secondary);
+            font-weight: 600;
+            box-shadow: var(--shadow-primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--color-neutral);
+            transform: translateY(-1px);
+        }
+
+        /* Gradient Shell Technique (from design doc) */
+        .card-shell {
+            padding: 1px;
+            background: linear-gradient(to right, rgb(229, 231, 235) 1px, rgba(0, 0, 0, 0) 1px);
+            border-radius: var(--radius-sm);
+            display: inline-block;
+        }
+
+        .btn-secondary {
+            background: var(--color-background);
+            color: var(--color-primary);
+            border: 1px solid var(--color-tertiary);
+            border-radius: calc(var(--radius-sm) - 1px);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-secondary);
+            color: var(--color-neutral);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 100px; 
+            overflow: hidden;
+            padding-bottom: var(--space-xl);
+        }
+
+        #webgl-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            display: grid;
+            gap: var(--space-lg);
+            max-width: 800px;
+        }
+
+        .badge {
+            border: 1px solid var(--color-tertiary);
+            color: var(--color-primary);
+            padding: 4px var(--space-sm);
+            border-radius: var(--radius-full);
+            font-size: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-base);
+            width: max-content;
+        }
+
+        .hero-subtitle {
+            font-size: 10px;
+            color: var(--color-primary);
+            max-width: 480px;
+            margin-bottom: var(--space-lg);
+            line-height: 15px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-2xl);
+        }
+
+        .hero-logos {
+            border-top: 1px solid var(--color-tertiary);
+            padding-top: var(--space-lg);
+            display: grid;
+            gap: var(--space-md);
+        }
+
+        .hero-logos p {
+            font-size: 10px;
+            color: var(--color-tertiary);
+        }
+
+        .logos-grid {
+            display: flex;
+            gap: 24px;
+            font-size: 24px;
+            color: var(--color-primary);
+        }
+
+        /* Micro-animations */
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .hero-content > * {
+            animation: fadeIn 0.8s ease forwards;
+            opacity: 0;
+        }
+
+        .hero-content > *:nth-child(1) { animation-delay: 0.1s; }
+        .hero-content > *:nth-child(2) { animation-delay: 0.2s; }
+        .hero-content > *:nth-child(3) { animation-delay: 0.3s; }
+        .hero-content > *:nth-child(4) { animation-delay: 0.4s; }
+        .hero-content > *:nth-child(5) { animation-delay: 0.5s; }
+        
+        @media (max-width: 768px) {
+            nav { display: none; }
+            h1 { font-size: 48px; line-height: 48px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <iconify-icon icon="solar:shield-bold"></iconify-icon> Nexus
+        </div>
+        <nav>
+            <a href="#">Overview</a>
+            <a href="#">Components</a>
+            <a href="#">API Reference</a>
+        </nav>
+        <div class="card-shell">
+            <button class="btn btn-secondary">Documentation</button>
+        </div>
+    </header>
+
+    <section class="hero full-bleed">
+        <!-- WebGL Background: Dot-matrix green on black per spec -->
+        <div id="webgl-container"></div>
+        
+        <div class="container">
+            <div class="hero-content">
+                <div class="badge">
+                    <iconify-icon icon="solar:code-circle-linear"></iconify-icon>
+                    v1.0.0-alpha
+                </div>
+                
+                <h1 class="hero-title">Nexus System<br>Feature Section</h1>
+                
+                <p class="hero-subtitle">
+                    Designed for highlighting product capabilities and value points. Key features include reusable structure, responsive behavior, and production-ready presentation. Suitable for component libraries and responsive product interfaces.
+                </p>
+                
+                <div class="hero-actions">
+                    <button class="btn btn-primary">
+                        Get Started <iconify-icon icon="solar:arrow-right-linear"></iconify-icon>
+                    </button>
+                    <div class="card-shell">
+                        <button class="btn btn-secondary">
+                            View on GitHub
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="hero-logos">
+                    <p>Integrates with</p>
+                    <div class="logos-grid">
+                        <iconify-icon icon="simple-icons:react"></iconify-icon>
+                        <iconify-icon icon="simple-icons:vuedotjs"></iconify-icon>
+                        <iconify-icon icon="simple-icons:nextdotjs"></iconify-icon>
+                        <iconify-icon icon="simple-icons:nodedotjs"></iconify-icon>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * ThreeJS Setup
+         * Dot-matrix particle field + Layered Spatial Depth with Box Geometries
+         */
+        const initWebGL = () => {
+            const container = document.getElementById('webgl-container');
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color('#0a0a0a'); 
+            
+            const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.z = 25;
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            
+            // Render setup per spec
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // 1. Lighting (ambient + spot lighting per spec)
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+            scene.add(ambientLight);
+
+            const spotLight = new THREE.SpotLight(0x00ff41, 2); // Matrix green tint on the boxes
+            spotLight.position.set(0, 10, 20);
+            spotLight.angle = Math.PI / 4;
+            spotLight.penumbra = 0.5;
+            spotLight.castShadow = true;
+            scene.add(spotLight);
+
+            const spotLight2 = new THREE.SpotLight(0xffffff, 0.5);
+            spotLight2.position.set(-10, -10, 15);
+            scene.add(spotLight2);
+
+            // 2. Geometry: Dot matrix
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 1000;
+            const posArray = new Float32Array(particlesCount * 3);
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 50; 
+            }
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.05,
+                color: '#00ff41',
+                transparent: true,
+                opacity: 0.4,
+                blending: THREE.AdditiveBlending
+            });
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            // 3. Geometry: Box / Cubes (Layered spatial depth)
+            const cubesGroup = new THREE.Group();
+            const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+            const boxMat = new THREE.MeshStandardMaterial({ 
+                color: 0x111827, // Secondary dark color
+                roughness: 0.2,
+                metalness: 0.8,
+                wireframe: true // Looks retro-futurist/technical
+            });
+            const boxMatSolid = new THREE.MeshStandardMaterial({ 
+                color: 0x111827, 
+                roughness: 0.4,
+                metalness: 0.6
+            });
+
+            // Create a few rotating cubic rectangles
+            for(let i = 0; i < 15; i++) {
+                const isWireframe = Math.random() > 0.5;
+                const mesh = new THREE.Mesh(boxGeo, isWireframe ? boxMat : boxMatSolid);
+                
+                // Random positions
+                mesh.position.x = (Math.random() - 0.5) * 30;
+                mesh.position.y = (Math.random() - 0.5) * 20;
+                mesh.position.z = (Math.random() - 0.5) * 15 - 5; // pushed back slightly
+                
+                // Random sizes (rectangular cubes)
+                mesh.scale.x = Math.random() * 2 + 0.5;
+                mesh.scale.y = Math.random() * 2 + 0.5;
+                mesh.scale.z = Math.random() * 2 + 0.5;
+
+                // Random initial rotation
+                mesh.rotation.x = Math.random() * Math.PI;
+                mesh.rotation.y = Math.random() * Math.PI;
+
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+
+                // Store rotation speed data
+                mesh.userData = {
+                    rx: (Math.random() - 0.5) * 0.05,
+                    ry: (Math.random() - 0.5) * 0.05,
+                    rz: (Math.random() - 0.5) * 0.05
+                };
+
+                cubesGroup.add(mesh);
+            }
+            scene.add(cubesGroup);
+
+            // Pointer interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX / window.innerWidth) - 0.5;
+                mouseY = (event.clientY / window.innerHeight) - 0.5;
+            });
+
+            // Animation Loop 
+            const clock = new THREE.Clock();
+            
+            const animate = () => {
+                requestAnimationFrame(animate);
+                const elapsedTime = clock.getElapsedTime();
+                
+                // Slow orbital drift for particles
+                particlesMesh.rotation.y = elapsedTime * 0.05;
+                particlesMesh.rotation.x = elapsedTime * 0.02;
+
+                // Rotate cubes individually and as a group
+                cubesGroup.rotation.y = elapsedTime * 0.1;
+                cubesGroup.children.forEach(cube => {
+                    cube.rotation.x += cube.userData.rx;
+                    cube.rotation.y += cube.userData.ry;
+                    cube.rotation.z += cube.userData.rz;
+                });
+                
+                // Subtle pointer-reactive drift
+                camera.position.x += (mouseX * 5 - camera.position.x) * 0.05;
+                camera.position.y += (-mouseY * 5 - camera.position.y) * 0.05;
+                camera.lookAt(scene.position);
+                
+                renderer.render(scene, camera);
+            };
+            
+            animate();
+
+            // Resize handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', initWebGL);
+    </script>
+</body>
+</html>
