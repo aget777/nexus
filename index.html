@@ -289,12 +289,12 @@
             <iconify-icon icon="solar:shield-bold"></iconify-icon> Nexus
         </div>
         <nav>
-            <a href="#">Overview</a>
-            <a href="#">Components</a>
-            <a href="#">API Reference</a>
+            <a href="#">Обзор</a>
+            <a href="#">Услуги</a>
+            <a href="#">Цены</a>
         </nav>
         <div class="card-shell">
-            <button class="btn btn-secondary">Documentation</button>
+            <button class="btn btn-secondary">Оставить заявку</button>
         </div>
     </header>
 
@@ -306,22 +306,22 @@
             <div class="hero-content">
                 <div class="badge">
                     <iconify-icon icon="solar:code-circle-linear"></iconify-icon>
-                    v1.0.0-alpha
+                    v2.0.0-alpha
                 </div>
                 
-                <h1 class="hero-title">Nexus System<br>Feature Section</h1>
+                <h1 class="hero-title">Nexus - порядок<br>среди хаоса данных</h1>
                 
                 <p class="hero-subtitle">
-                    Designed for highlighting product capabilities and value points. Key features include reusable structure, responsive behavior, and production-ready presentation. Suitable for component libraries and responsive product interfaces.
+                    Хаос в космосе данных закончился. Автоматизация бизнес-процессов с помощью современных технологий. AI интергация в глобальную систему контроля за всем происходящим.
                 </p>
                 
                 <div class="hero-actions">
                     <button class="btn btn-primary">
-                        Get Started <iconify-icon icon="solar:arrow-right-linear"></iconify-icon>
+                        Заказать <iconify-icon icon="solar:arrow-right-linear"></iconify-icon>
                     </button>
                     <div class="card-shell">
                         <button class="btn btn-secondary">
-                            View on GitHub
+                            Связаться
                         </button>
                     </div>
                 </div>
@@ -436,9 +436,9 @@
 
                 // Store rotation speed data
                 mesh.userData = {
-                    rx: (Math.random() - 0.5) * 0.05,
-                    ry: (Math.random() - 0.5) * 0.05,
-                    rz: (Math.random() - 0.5) * 0.05
+                    rx: (Math.random() - 0.5) * 0.022,
+                    ry: (Math.random() - 0.5) * 0.022,
+                    rz: (Math.random() - 0.5) * 0.022
                 };
 
                 cubesGroup.add(mesh);
@@ -461,11 +461,11 @@
                 const elapsedTime = clock.getElapsedTime();
                 
                 // Slow orbital drift for particles
-                particlesMesh.rotation.y = elapsedTime * 0.05;
-                particlesMesh.rotation.x = elapsedTime * 0.02;
+                particlesMesh.rotation.y = elapsedTime * 0.026;
+                particlesMesh.rotation.x = elapsedTime * 0.012;
 
                 // Rotate cubes individually and as a group
-                cubesGroup.rotation.y = elapsedTime * 0.1;
+                cubesGroup.rotation.y = elapsedTime * 0.052;
                 cubesGroup.children.forEach(cube => {
                     cube.rotation.x += cube.userData.rx;
                     cube.rotation.y += cube.userData.ry;
